@@ -2714,7 +2714,9 @@ static bool narrowUnsignedProductOverflow(IRValue acc, IRValue inc,
     auto narrow = [acc_type_id](IRValue val) {
         return val.castToType(acc_type_id).castToType(IntTypeID::ULLONG);
     };
-    auto max = [](IRValue lhs, IRValue rhs) {
+    // MSVC 19.52/19.53 x64 /O2 miscompiles the by-value aggregate selection.
+    // See https://developercommunity.visualstudio.com/t/MSVC-x64-O2-miscompiles-nested-by-value/11189738
+    auto max = [](const IRValue &lhs, const IRValue &rhs) {
         return (lhs < rhs).getValueRef<bool>() ? rhs : lhs;
     };
 
